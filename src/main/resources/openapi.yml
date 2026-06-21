@@ -1,0 +1,88 @@
+openapi: 3.0.1
+info:
+  title: API Product Credit
+  description: API para la gestión de productos crediticios
+  version: 1.0.0
+servers:
+  - url: http://localhost:8082
+    description: Servidor local
+
+paths:
+  /api/v1/product/credit:
+    post:
+      summary: Registrar nuevos productos de credito
+      operationId: registerProductCredit
+      tags:
+        - ProductCredit
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductCreditRequest'
+      responses:
+        '200':
+          description: Registro de producto crediticio
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductCreditResponse'
+        '400':
+          description: Error al registrar producto crediticio
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+
+components:
+  schemas:
+
+    ProductCreditRequest:
+      type: object
+      required:
+        - amount
+        - timeToPay
+        - customerId
+
+      properties:
+        amount:
+          type: number
+
+        timeToPay:
+          type: integer
+          example: 12
+
+        timeUnit:
+          type: string
+          example: MONTHS
+
+        customerId:
+          type: string
+
+    ProductCreditResponse:
+      type: object
+      properties:
+        dueDate:
+          type: string
+        amount:
+          type: number
+
+    ErrorResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: array
+          items:
+            type: string
+
+        datetime:
+          type: string

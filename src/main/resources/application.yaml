@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: msvc-credit-product
+
+
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/creditproductdb
+
+server:
+  port: 8082
+
+webclient:
+  msvc-customer:
+    url: ${MSVC_CUSTOMER_URL:http://localhost:8080}
