@@ -14,8 +14,8 @@ public class CustomerClientImpl implements CustomerClient {
 
     private final WebClient webClient;
 
-    private static final String ERROR_MSG_400 = "Error while creating reservation";
-    private static final String ERROR_MSG_500 = "Error while calling reservation service";
+    private static final String ERROR_MSG_400 = "Error while using customer service";
+    private static final String ERROR_MSG_500 = "Error while calling customer service";
     private static final Mono<Throwable> ERROR_400 = Mono.error(new IllegalArgumentException(ERROR_MSG_400));
     private static final Mono<Throwable> ERROR_500 = Mono.error(new IllegalArgumentException(ERROR_MSG_500));
 

@@ -12,4 +12,15 @@ server:
 
 webclient:
   msvc-customer:
-    url: ${MSVC_CUSTOMER_URL:http://localhost:8080}
+    url: ${MSVC_CUSTOMER_URL:http://msvc-customer}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+      register-with-eureka: true
+      fetch-registry: true
+
+  instance:
+    lease-renewal-interval-in-seconds: 10 # Esto define el intervalo de renovación del arrendamiento en segundos
+    lease-expiration-duration-in-seconds: 30 # Esto define la duración de expiración del arrendamiento en segundos

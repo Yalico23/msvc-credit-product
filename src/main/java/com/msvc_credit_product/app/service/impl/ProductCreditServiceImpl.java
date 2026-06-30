@@ -4,7 +4,7 @@ import com.msvc_credit_product.app.clients.CustomerClient;
 import com.msvc_credit_product.app.collections.ProductCreditCollection;
 import com.msvc_credit_product.app.collections.ProductCreditHoldersCollection;
 import com.msvc_credit_product.app.dto.response.CustomerTypeResponse;
-import com.msvc_credit_product.app.repositories.ProducCreditRepository;
+import com.msvc_credit_product.app.repositories.ProductCreditRepository;
 import com.msvc_credit_product.app.repositories.ProductCreditHolderRepository;
 import com.msvc_credit_product.app.service.ProductCreditService;
 import com.msvc_customer.app.model.ProductCreditRequest;
@@ -23,7 +23,7 @@ import java.time.LocalDate;
 @Service
 public class ProductCreditServiceImpl implements ProductCreditService {
 
-    private final ProducCreditRepository producCreditRepository;
+    private final ProductCreditRepository productCreditRepository;
     private final ProductCreditHolderRepository holderRepository;
     private final CustomerClient customerClient;
 
@@ -47,18 +47,35 @@ public class ProductCreditServiceImpl implements ProductCreditService {
     }
 
     private Mono<String> validateCreditRules(String customerType, String customerId) {
+        Mono<Void> noExpiredCredits = validateCustomerHasNoExpiredCredits(customerId);
+
         if (customerType.equalsIgnoreCase("PERSONAL")) {
             return holderRepository.existsByIdCustomer(customerId)
                     .flatMap(alreadyHasCredit -> {
-                        if (alreadyHasCredit) {
+                        if (Boolean.TRUE.equals(alreadyHasCredit)) {
                             return Mono.error(new RuntimeException(
                                     "Customer PERSONAL id=" + customerId + " already has a credit product."));
                         }
-                        return Mono.just(customerType);
+                        return noExpiredCredits.thenReturn(customerType);
                     });
         }
-        // BUSINESS: sin restricción de cantidad
-        return Mono.just(customerType);
+
+        // BUSINESS: sin límite de créditos, pero tampoco puede tener vencidos
+        return noExpiredCredits.thenReturn(customerType);
+    }
+
+    private Mono<Void> validateCustomerHasNoExpiredCredits(String customerId) {
+        return holderRepository.findByIdCustomer(customerId)
+                .flatMap(holder -> productCreditRepository.findById(holder.getIdCredit()))
+                .filter(credit -> "VENCIDO".equalsIgnoreCase(credit.getState()))
+                .hasElements()
+                .flatMap(hasExpired -> {
+                    if (Boolean.TRUE.equals(hasExpired)) {
+                        return Mono.error(new RuntimeException(
+                                "Customer id=" + customerId + " has expired credits and cannot acquire a new product."));
+                    }
+                    return Mono.empty();
+                });
     }
 
     private Mono<ProductCreditCollection> buildAndSaveCredit(ProductCreditRequest request, String customerType) {
@@ -74,7 +91,7 @@ public class ProductCreditServiceImpl implements ProductCreditService {
         credit.setDueDate(dueDate);
         credit.setState("ACTIVO");
 
-        return producCreditRepository.save(credit)
+        return productCreditRepository.save(credit)
                 .doOnSuccess(c -> log.info("Credit saved with id={}", c.getId()));
     }
 

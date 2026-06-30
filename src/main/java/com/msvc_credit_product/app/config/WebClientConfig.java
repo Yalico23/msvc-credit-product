@@ -2,6 +2,7 @@ package com.msvc_credit_product.app.config;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpHeaders;
@@ -18,6 +19,7 @@ public class WebClientConfig {
     private String urlCustomer;
 
     @Bean
+    @LoadBalanced
     public WebClient.Builder  webClientCustomer (){
         return WebClient.builder()
                 .baseUrl(urlCustomer)
